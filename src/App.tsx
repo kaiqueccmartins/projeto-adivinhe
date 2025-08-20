@@ -9,7 +9,6 @@ import { Input } from "./components/Input"
 import { Button } from "./components/Button"
 import { LettersUsed, type LettersUsedProps } from "./components/LettersUsed"
 
-const ATTEMPTS_MARGIN = 5
 
 export default function App() {
   const [score, setScore] = useState(0)
@@ -17,19 +16,15 @@ export default function App() {
   const [lettersUsed, setLettersUsed] = useState<LettersUsedProps[]>([])
   const [challenge, setChallenge] = useState<Challenge | null>(null)
 
+  const ATTEMPTS_MARGIN = 5
+
+
   function handleRestartGame() {
-    alert("Reiniciar o jogo!")
-  }
+    const isConfirmed = window.confirm("Você tem certeza que deseja reiniciar?")
 
-  function startGame() {
-    const index = Math.floor(Math.random() * WORDS.length)
-    const randomWord = WORDS[index]
-
-    setChallenge(randomWord)
-
-    setScore(0)
-    setLetter("")
-    setLettersUsed([])
+    if (isConfirmed) {
+      startGame()
+    }
   }
 
   function handleConfirm() {
@@ -47,6 +42,7 @@ export default function App() {
     )
 
     if (exists) {
+      setLetter("")
       return alert("Você já utilizou a letra " + value)
     }
 
@@ -63,9 +59,41 @@ export default function App() {
     setLetter("")
   }
 
+  function startGame() {
+    const index = Math.floor(Math.random() * WORDS.length)
+    const randomWord = WORDS[index]
+
+    setChallenge(randomWord)
+
+    setScore(0)
+    setLetter("")
+    setLettersUsed([])
+  }
+
+  function endGame(message: string) {
+    alert(message)
+    startGame()
+    return
+  }
+
   useEffect(() => {
     startGame()
   }, [])
+
+  useEffect(() => {
+    if (!challenge) return
+
+    setTimeout(() => {
+      if (score === challenge.word.length) {
+        endGame("Parabéns, você descobriu a palavra!")
+      }
+
+      const attemptLimit = challenge.word.length + ATTEMPTS_MARGIN
+      if (lettersUsed.length === attemptLimit) {
+        return endGame("Que pena, você usou todas as tentativas!")
+      }
+    }, 200);
+  }, [score, lettersUsed.length])
 
   if (!challenge) {
     return
